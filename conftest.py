@@ -1,12 +1,13 @@
 import pytest
 import uuid
+from locators import MainPageLocators
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
 
-@pytest.fixture
+@pytest.fixture()
 def browser():
     driver = webdriver.Chrome()
     yield driver
@@ -22,21 +23,28 @@ def new_user_credentials():
 
 @pytest.fixture(scope="session")
 def used_users():
-    return []
+    return [{"email": "shlomo1@test.com", "password": "111111"}]
 
 
 @pytest.fixture(scope="function")
 def open_registration_pop_up(browser):
     browser.get("https://qa-desk.stand.praktikum-services.ru/")
-    browser.find_element(
-        By.XPATH, "//button[contains(text(), 'Вход и регистрация')]"
-    ).click()
+    browser.find_element(*MainPageLocators.LOGIN_REGISTRATION_BUTTON).click()
     wait = WebDriverWait(browser, 10)
-    wait.until(
-        EC.element_to_be_clickable(
-            (By.XPATH, "//button[contains(text(), 'Нет аккаунта')]")
-        )
-    )
-    browser.find_element(By.XPATH, "//button[contains(text(), 'Нет аккаунта')]").click()
-    print("Фикстура работает")
+    wait.until(EC.element_to_be_clickable(MainPageLocators.NO_ACCOUNT_BUTTON))
+    browser.find_element(*MainPageLocators.NO_ACCOUNT_BUTTON).click()
+    yield browser
+
+
+@pytest.fixture(scope="function")
+def login(browser, used_users):
+    email = used_users[0]["email"]
+    password = used_users[0]["password"]
+    browser.get("https://qa-desk.stand.praktikum-services.ru/")
+    browser.find_element(*MainPageLocators.LOGIN_REGISTRATION_BUTTON).click()
+    wait = WebDriverWait(browser, 10)
+    wait.until(EC.element_to_be_clickable(MainPageLocators.NO_ACCOUNT_BUTTON))
+    browser.find_element(*MainPageLocators.EMAIL_INPUT).send_keys(email)
+    browser.find_element(*MainPageLocators.PASSWORD_INPUT).send_keys(password)
+    browser.find_element(*MainPageLocators.LOGIN_BUTTON).click()
     yield browser
