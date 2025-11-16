@@ -1,7 +1,6 @@
 import uuid
 import random
 import re
-import time
 from locators import MainPageLocators
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
